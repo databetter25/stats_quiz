@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>확률·통계 퀴즈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ① 시작 화면 -->
+  <div id="screen-start" class="screen active">
+    <div class="container">
+      <header class="start-header">
+        <div class="logo-mark">σ</div>
+        <h1>확률·통계 퀴즈</h1>
+        <p class="subtitle">개념을 확인하고 실력을 측정하세요</p>
+      </header>
+
+      <section class="form-section">
+        <label class="field-label" for="nickname-input">닉네임</label>
+        <input id="nickname-input" type="text" class="text-input"
+               placeholder="2~12자 (공백 불허)" maxlength="12" autocomplete="off">
+        <p id="nickname-error" class="inline-error" aria-live="polite"></p>
+      </section>
+
+      <section class="form-section">
+        <p class="field-label">카테고리 선택</p>
+        <div class="cat-grid">
+          <button class="cat-card" data-cat="CAT_A">
+            <span class="cat-card__icon">🎲</span>
+            <span class="cat-card__name">확률</span>
+            <span class="cat-card__count">10문제</span>
+            <span class="cat-badge badge-A">CAT_A</span>
+          </button>
+          <button class="cat-card" data-cat="CAT_B">
+            <span class="cat-card__icon">📊</span>
+            <span class="cat-card__name">통계적 추론</span>
+            <span class="cat-card__count">10문제</span>
+            <span class="cat-badge badge-B">CAT_B</span>
+          </button>
+          <button class="cat-card" data-cat="CAT_C">
+            <span class="cat-card__icon">📈</span>
+            <span class="cat-card__name">회귀분석</span>
+            <span class="cat-card__count">10문제</span>
+            <span class="cat-badge badge-C">CAT_C</span>
+          </button>
+          <button class="cat-card" data-cat="ALL">
+            <span class="cat-card__icon">🔥</span>
+            <span class="cat-card__name">전체</span>
+            <span class="cat-card__count">30문제</span>
+            <span class="cat-badge badge-all">ALL</span>
+          </button>
+        </div>
+      </section>
+
+      <button id="start-btn" class="btn-primary" disabled>시작하기</button>
+    </div>
+  </div>
+
+  <!-- ② 퀴즈 화면 -->
+  <div id="screen-quiz" class="screen">
+    <div class="container">
+      <header class="quiz-header">
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div class="quiz-meta">
+          <span id="q-counter"></span>
+          <span id="q-score"></span>
+        </div>
+      </header>
+
+      <div class="q-card" id="q-card">
+        <div class="q-tags">
+          <span id="q-cat-badge" class="cat-badge"></span>
+          <span id="q-diff-tag"  class="diff-tag"></span>
+        </div>
+        <p id="q-text" class="q-text"></p>
+        <div id="q-options" class="q-options"></div>
+      </div>
+
+      <div id="exp-panel" class="exp-panel">
+        <div class="exp-body">
+          <p class="exp-label">해설</p>
+          <p id="exp-text" class="exp-text"></p>
+        </div>
+      </div>
+
+      <button id="next-btn" class="btn-primary next-btn">
+        <span id="next-label">다음 문제 →</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ③ 결과 화면 -->
+  <div id="screen-result" class="screen">
+    <div class="container">
+
+      <!-- 점수 헤더 -->
+      <div class="result-header">
+        <div id="result-emoji"     class="result-emoji"></div>
+        <h2 id="result-heading"    class="result-heading"></h2>
+        <div class="result-score-wrap">
+          <span id="result-correct" class="score-num"></span>
+          <span id="result-total"   class="score-denom"></span>
+          <span id="result-pct"     class="score-pct"></span>
+        </div>
+        <p id="result-grade-msg" class="result-grade-msg"></p>
+      </div>
+
+      <!-- 카테고리별 성적 바 차트 -->
+      <div class="result-section">
+        <h3 class="section-title">카테고리별 성적</h3>
+        <div id="cat-chart" class="cat-chart"></div>
+      </div>
+
+      <!-- 오답 리뷰 (접기/펼치기) -->
+      <div class="result-section">
+        <button id="toggle-review-btn" class="toggle-review-btn">
+          <span id="toggle-review-label"></span>
+        </button>
+        <div id="wrong-review-list" class="wrong-review-list"></div>
+      </div>
+
+      <!-- CTA 버튼 3개 -->
+      <div class="result-actions">
+        <button id="retry-all-btn"   class="btn-primary">다시 하기</button>
+        <button id="show-lb-btn"     class="btn-secondary">리더보드 보기</button>
+        <button id="retry-wrong-btn" class="btn-secondary">오답만 다시 풀기</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ④ 리더보드 화면 -->
+  <div id="screen-leaderboard" class="screen">
+    <div class="container">
+      <div class="lb-header">
+        <h2>리더보드</h2>
+        <p class="subtitle">상위 10위 기록</p>
+      </div>
+      <div id="lb-content" class="lb-content"></div>
+      <div class="lb-actions">
+        <button id="lb-clear-btn" class="btn-danger">기록 초기화</button>
+        <button id="lb-back-btn"  class="btn-secondary">처음으로</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
